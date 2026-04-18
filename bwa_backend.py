@@ -165,17 +165,17 @@ def _tavily_search(query: str, max_results: int = 5) -> List[dict]:
     if not os.getenv("TAVILY_API_KEY"):
         return []
     try:
-        from langchain_community.tools.tavily_search import TavilySearchResults  # type: ignore
-        tool = TavilySearchResults(max_results=max_results)
+        from langchain_tavily import TavilySearch # type: ignore
+        tool = TavilySearch(max_results=max_results)
         results = tool.invoke({"query": query})
         out: List[dict] = []
-        for r in results or []:
+        for r in results["results"] or []:
             out.append(
                 {
                     "title": r.get("title") or "",
                     "url": r.get("url") or "",
                     "snippet": r.get("content") or r.get("snippet") or "",
-                    "published_at": r.get("published_date") or r.get("published_at"),
+                    "published_at": r.get("published_date") or "",
                     "source": r.get("source"),
                 }
             )
@@ -244,6 +244,9 @@ def research_node(state: State) -> dict:
 # -----------------------------
 ORCH_SYSTEM = """You are a senior technical writer and developer advocate.
 Produce a highly actionable outline for a technical blog post.
+
+Hard requirements:
+1) the blog_title should have no special characters in between except space
 
 Requirements:
 - 5–9 tasks, each with goal + 3–6 bullets + target_words.
